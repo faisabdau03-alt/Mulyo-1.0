@@ -1,9 +1,9 @@
 /* Foresta Adventure - Modern Outdoor Gear Rental Theme */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Urbanist:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
 
 :root {
-  --font-main: 'Plus Jakarta Sans', sans-serif;
-  --font-heading: 'Urbanist', 'Plus Jakarta Sans', sans-serif;
+  --font-main: 'Poppins', sans-serif;
+  --font-heading: 'Poppins', sans-serif;
   
   --color-primary: #5edd5b;
   --color-primary-dark: #22a51f;
@@ -35,10 +35,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1, h2, h3, h4, h5, h6, .font-heading {
   font-family: var(--font-heading);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
 }
 
 /* Color Utilities */
@@ -335,8 +335,8 @@ h1, h2, h3, h4, h5, h6 {
 .hero-title {
   font-size: clamp(2.4rem, 5.2vw, 4.1rem);
   font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   color: #ffffff;
   text-shadow: 0 4px 24px rgba(0, 0, 0, 0.7);
 }
