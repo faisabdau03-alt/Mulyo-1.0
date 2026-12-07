@@ -1,6 +1,6 @@
 // Cart System for Foresta Adventure
 const CART_STORAGE_KEY = "foresta_adventure_cart";
-const DEFAULT_PHONE_WA = "6281234567890"; // Nomor WhatsApp Admin Foresta Adventure
+const DEFAULT_PHONE_WA = "62882005363151"; // Nomor WhatsApp Admin Foresta Adventure
 
 class CartService {
   constructor() {

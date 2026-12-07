@@ -511,7 +511,7 @@ ${memberLine}💵 *TOTAL ESTIMASI AKHIR*: *${formatRupiah(finalPrice)}*
 
 Mohon konfirmasi ketersediaan paket untuk tanggal tersebut ya admin. Terima kasih! 🏕️🌲`;
 
-  const phone = typeof DEFAULT_PHONE_WA !== "undefined" ? DEFAULT_PHONE_WA : "6281234567890";
+  const phone = typeof DEFAULT_PHONE_WA !== "undefined" ? DEFAULT_PHONE_WA : "62882005363151";
   const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
   window.open(url, "_blank");
 }
