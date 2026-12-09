@@ -519,10 +519,190 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 }
 
 .search-field-item input:focus,
-.search-field-item select:focus {
+.search-field-item select:focus,
+.booking-date-trigger:focus {
   outline: none;
   box-shadow: none;
   color: var(--color-primary-dark);
+}
+
+.booking-date-trigger {
+  border: none;
+  font-family: var(--font-main);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #0f172a;
+  background: transparent;
+  padding: 0.25rem 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  cursor: pointer;
+  text-align: left;
+  transition: var(--transition-fast);
+}
+
+.booking-date-trigger:hover {
+  color: var(--color-primary-dark);
+}
+
+.foresta-calendar-popup {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 0;
+  width: 320px;
+  max-width: calc(100vw - 2rem);
+  background: #ffffff;
+  border: 1.5px solid rgba(94, 221, 91, 0.45);
+  border-radius: 18px;
+  padding: 1rem;
+  box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.22), 0 0 28px rgba(94, 221, 91, 0.14);
+  z-index: 1025;
+}
+
+.foresta-cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.foresta-cal-month-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #0f172a;
+}
+
+.foresta-cal-nav-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #0f172a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.foresta-cal-nav-btn:hover:not(:disabled) {
+  background: #dcfce7;
+  border-color: var(--color-primary-dark);
+  color: var(--color-primary-dark);
+}
+
+.foresta-cal-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.foresta-cal-weekdays,
+.foresta-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.foresta-cal-weekdays {
+  margin-bottom: 0.35rem;
+}
+
+.foresta-cal-weekdays span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  padding: 0.2rem 0;
+}
+
+.foresta-cal-day {
+  height: 36px;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  font-family: var(--font-main);
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: #0f172a;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-fast);
+}
+
+.foresta-cal-day:hover:not(:disabled) {
+  background: #f1f5f9;
+  color: var(--color-primary-dark);
+}
+
+.foresta-cal-day.is-outside {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.foresta-cal-day.is-disabled {
+  color: #cbd5e1;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.foresta-cal-day.is-in-range {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.foresta-cal-day.is-end {
+  background: #dcfce7;
+  border-color: #22a51f;
+  color: #15803d;
+  font-weight: 700;
+}
+
+.foresta-cal-day.is-selected {
+  background: #22a51f;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(34, 165, 31, 0.35);
+}
+
+.foresta-cal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid #f1f5f9;
+}
+
+.foresta-cal-action-btn {
+  border: none;
+  background: transparent;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.25rem 0.55rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.foresta-cal-action-btn.primary {
+  color: var(--color-primary-dark);
+  background: #dcfce7;
+}
+
+.foresta-cal-action-btn.muted {
+  color: #64748b;
+}
+
+.foresta-cal-action-btn.muted:hover {
+  background: #f1f5f9;
+  color: #0f172a;
 }
 
 /* Brand Partners Slider */

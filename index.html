@@ -180,10 +180,15 @@
   <section class="container position-relative">
     <div class="booking-search-card">
       <div class="row g-3 align-items-center">
-        <!-- Tgl Ambil -->
-        <div class="col-lg-3 col-md-6 search-field-item">
-          <label><i class="bi bi-calendar-event me-1"></i> Tgl Ambil Sewa</label>
-          <input type="date" id="bookingStartDate" class="form-control" />
+        <!-- Tgl Ambil (Custom DOM Calendar agar tetap tampil saat GoFullPage scroll) -->
+        <div class="col-lg-3 col-md-6 search-field-item position-relative" id="bookingDateWrapper">
+          <label for="bookingStartDateTrigger"><i class="bi bi-calendar-event me-1"></i> Tgl Ambil Sewa</label>
+          <input type="hidden" id="bookingStartDate" />
+          <button type="button" id="bookingStartDateTrigger" class="booking-date-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="forestaCalendarPopup">
+            <span id="bookingStartDateLabel">Pilih tanggal</span>
+            <i class="bi bi-calendar3 text-brand-green"></i>
+          </button>
+          <div id="forestaCalendarPopup" class="foresta-calendar-popup d-none" role="dialog" aria-label="Pilih Tanggal Ambil Sewa"></div>
         </div>
 
         <!-- Durasi Sewa -->

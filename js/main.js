@@ -13,52 +13,243 @@ document.addEventListener("DOMContentLoaded", () => {
   initGoogleAndForgotHandlers();
 });
 
-// 1. Inisialisasi Tanggal & Kalkulasi Durasi Sewa
+// 1. Inisialisasi Tanggal & Kalkulasi Durasi Sewa (Custom DOM Calendar agar tidak hilang saat GoFullPage)
 function initDateAndDurationPicker() {
   const startDateInput = document.getElementById("bookingStartDate");
+  const dateTrigger = document.getElementById("bookingStartDateTrigger");
+  const dateLabel = document.getElementById("bookingStartDateLabel");
+  const calendarPopup = document.getElementById("forestaCalendarPopup");
+  const dateWrapper = document.getElementById("bookingDateWrapper");
   const durationSelect = document.getElementById("bookingDuration");
   const endDateDisplay = document.getElementById("bookingEndDate");
 
   if (!startDateInput || !durationSelect || !endDateDisplay) return;
 
-  // Set default tgl ambil = besok
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const minDateStr = tomorrow.toISOString().split("T")[0];
+  function toIsoDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
 
-  startDateInput.min = minDateStr;
-  if (!startDateInput.value) {
+  function parseIsoDate(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+    const [y, m, d] = iso.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  const tomorrow = new Date();
+  tomorrow.setHours(0, 0, 0, 0);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const minDateStr = toIsoDate(tomorrow);
+
+  // Gunakan tanggal tersimpan jika masih valid (>= besok), jika tidak gunakan besok
+  const savedState = window.cartService && window.cartService.bookingState ? window.cartService.bookingState : null;
+  if (savedState && savedState.startDate && savedState.startDate >= minDateStr) {
+    startDateInput.value = savedState.startDate;
+    if (savedState.duration) {
+      durationSelect.value = String(savedState.duration);
+    }
+  } else if (!startDateInput.value) {
     startDateInput.value = minDateStr;
+  }
+
+  let currentStart = parseIsoDate(startDateInput.value) || new Date(tomorrow);
+  let viewYear = currentStart.getFullYear();
+  let viewMonth = currentStart.getMonth();
+
+  function formatDisplayDate(d) {
+    return d.toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  }
+
+  function renderCalendar() {
+    if (!calendarPopup) return;
+    const selectedDate = parseIsoDate(startDateInput.value) || new Date(tomorrow);
+    const durVal = parseInt(durationSelect.value) || 3;
+    const endDate = new Date(selectedDate);
+    endDate.setDate(selectedDate.getDate() + (durVal - 1));
+    const startIso = toIsoDate(selectedDate);
+    const endIso = toIsoDate(endDate);
+
+    const monthTitle = new Date(viewYear, viewMonth, 1).toLocaleDateString("id-ID", {
+      month: "long",
+      year: "numeric"
+    });
+    const minYear = tomorrow.getFullYear();
+    const minMonth = tomorrow.getMonth();
+    const prevDisabled = viewYear < minYear || (viewYear === minYear && viewMonth <= minMonth);
+
+    const firstDayOfMonth = new Date(viewYear, viewMonth, 1);
+    const startWeekday = firstDayOfMonth.getDay(); // 0=Min .. 6=Sab
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const prevMonthLastDay = new Date(viewYear, viewMonth, 0).getDate();
+
+    let cellsHtml = "";
+    // Hari bulan sebelumnya untuk melengkapi baris awal
+    for (let i = startWeekday - 1; i >= 0; i--) {
+      const d = new Date(viewYear, viewMonth - 1, prevMonthLastDay - i);
+      const iso = toIsoDate(d);
+      const isDisabled = iso < minDateStr;
+      cellsHtml += `<button type="button" class="foresta-cal-day is-outside ${isDisabled ? "is-disabled" : ""}" data-date="${iso}" ${isDisabled ? "disabled" : ""}>${d.getDate()}</button>`;
+    }
+
+    // Hari bulan aktif
+    for (let day = 1; day <= daysInMonth; day++) {
+      const d = new Date(viewYear, viewMonth, day);
+      const iso = toIsoDate(d);
+      const isDisabled = iso < minDateStr;
+      let stateClass = "";
+      if (iso === startIso) stateClass = "is-selected";
+      else if (iso === endIso) stateClass = "is-end";
+      else if (iso > startIso && iso < endIso) stateClass = "is-in-range";
+
+      cellsHtml += `<button type="button" class="foresta-cal-day ${stateClass} ${isDisabled ? "is-disabled" : ""}" data-date="${iso}" ${isDisabled ? "disabled" : ""}>${day}</button>`;
+    }
+
+    // Sisa sel hingga kelipatan 7
+    const totalCells = startWeekday + daysInMonth;
+    const remainder = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+    for (let day = 1; day <= remainder; day++) {
+      const d = new Date(viewYear, viewMonth + 1, day);
+      const iso = toIsoDate(d);
+      let stateClass = "is-outside";
+      if (iso === startIso) stateClass += " is-selected";
+      else if (iso === endIso) stateClass += " is-end";
+      else if (iso > startIso && iso < endIso) stateClass += " is-in-range";
+      cellsHtml += `<button type="button" class="foresta-cal-day ${stateClass}" data-date="${iso}">${day}</button>`;
+    }
+
+    calendarPopup.innerHTML = `
+      <div class="foresta-cal-header">
+        <button type="button" class="foresta-cal-nav-btn" data-cal-nav="prev" ${prevDisabled ? "disabled" : ""} aria-label="Bulan sebelumnya">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <span class="foresta-cal-month-title text-capitalize">${monthTitle}</span>
+        <button type="button" class="foresta-cal-nav-btn" data-cal-nav="next" aria-label="Bulan berikutnya">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+      <div class="foresta-cal-weekdays">
+        <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+      </div>
+      <div class="foresta-cal-grid">${cellsHtml}</div>
+      <div class="foresta-cal-footer">
+        <button type="button" class="foresta-cal-action-btn primary" data-cal-action="tomorrow">Besok (${tomorrow.getDate()} ${tomorrow.toLocaleDateString("id-ID", { month: "short" })})</button>
+        <button type="button" class="foresta-cal-action-btn muted" data-cal-action="close">Tutup</button>
+      </div>
+    `;
   }
 
   function updateReturnDate() {
     const startVal = startDateInput.value;
     const durVal = parseInt(durationSelect.value) || 2;
+    const startDate = parseIsoDate(startVal);
 
-    if (!startVal) {
+    if (!startDate) {
+      if (dateLabel) dateLabel.textContent = "Pilih tanggal";
       endDateDisplay.value = "Pilih tanggal ambil";
       return;
     }
 
-    const startDate = new Date(startVal);
+    if (dateLabel) {
+      dateLabel.textContent = formatDisplayDate(startDate);
+    }
+
     const endDate = new Date(startDate);
-    // Tambah hari durasi (misal sewa 2 hari = kembali 2 hari kemudian)
     endDate.setDate(startDate.getDate() + (durVal - 1));
+    endDateDisplay.value = formatDisplayDate(endDate);
 
-    const options = { weekday: "short", day: "numeric", month: "short", year: "numeric" };
-    const formatted = endDate.toLocaleDateString("id-ID", options);
-    endDateDisplay.value = formatted;
-
-    // Simpan ke cart state
     if (window.cartService) {
       cartService.saveBookingState({
         startDate: startVal,
         duration: durVal,
-        endDate: endDate.toISOString().split("T")[0]
+        endDate: toIsoDate(endDate)
       });
-      // Sinkronkan durasi ke item yang ada di cart
       cartService.applyDurationToAll(durVal);
     }
+
+    renderCalendar();
+  }
+
+  function openCalendar() {
+    if (!calendarPopup || !dateTrigger) return;
+    const sel = parseIsoDate(startDateInput.value) || new Date(tomorrow);
+    viewYear = sel.getFullYear();
+    viewMonth = sel.getMonth();
+    renderCalendar();
+    calendarPopup.classList.remove("d-none");
+    dateTrigger.setAttribute("aria-expanded", "true");
+  }
+
+  function closeCalendar() {
+    if (!calendarPopup || !dateTrigger) return;
+    calendarPopup.classList.add("d-none");
+    dateTrigger.setAttribute("aria-expanded", "false");
+  }
+
+  if (dateTrigger && calendarPopup) {
+    dateTrigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (calendarPopup.classList.contains("d-none")) {
+        openCalendar();
+      } else {
+        closeCalendar();
+      }
+    });
+
+    calendarPopup.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const navBtn = e.target.closest("[data-cal-nav]");
+      if (navBtn) {
+        if (navBtn.dataset.calNav === "prev") {
+          viewMonth -= 1;
+          if (viewMonth < 0) {
+            viewMonth = 11;
+            viewYear -= 1;
+          }
+        } else {
+          viewMonth += 1;
+          if (viewMonth > 11) {
+            viewMonth = 0;
+            viewYear += 1;
+          }
+        }
+        renderCalendar();
+        return;
+      }
+
+      const dayBtn = e.target.closest(".foresta-cal-day[data-date]");
+      if (dayBtn && !dayBtn.disabled) {
+        startDateInput.value = dayBtn.dataset.date;
+        const picked = parseIsoDate(dayBtn.dataset.date);
+        if (picked) {
+          viewYear = picked.getFullYear();
+          viewMonth = picked.getMonth();
+        }
+        updateReturnDate();
+        return;
+      }
+
+      const actionBtn = e.target.closest("[data-cal-action]");
+      if (actionBtn) {
+        if (actionBtn.dataset.calAction === "tomorrow") {
+          startDateInput.value = minDateStr;
+          viewYear = tomorrow.getFullYear();
+          viewMonth = tomorrow.getMonth();
+          updateReturnDate();
+        } else if (actionBtn.dataset.calAction === "close") {
+          closeCalendar();
+        }
+      }
+    });
+
+    // Jangan tutup pada event scroll/resize/blur agar ekstensi GoFullPage dapat menangkap kalender secara penuh
+    document.addEventListener("click", (e) => {
+      if (e.isTrusted === false) return;
+      if (dateWrapper && !dateWrapper.contains(e.target)) {
+        closeCalendar();
+      }
+    });
   }
 
   startDateInput.addEventListener("change", updateReturnDate);
